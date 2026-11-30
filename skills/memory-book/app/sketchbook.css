@@ -27,7 +27,7 @@ body { font-family: var(--font); -webkit-font-smoothing: antialiased; overflow: 
 .defs { position: absolute; width: 0; height: 0; }
 
 /* the watercolour behind the book, filling the frame */
-.bg { position: absolute; left: calc(-1 * var(--bx, 0px)); top: calc(-1 * var(--by, 0px)); width: calc(1200px + 2 * var(--bx, 0px)); height: calc(900px + 2 * var(--by, 0px)); object-fit: cover; object-position: 12% 100%; pointer-events: none; transform: scale(1.13); transform-origin: 84% 100%; }   /* bigger, anchored at the trees on the ground, so the birds come out above the book */
+.bg { position: absolute; left: calc(-1 * var(--bx, 0px)); top: calc(-1 * var(--by, 0px)); width: calc(1200px + 2 * var(--bx, 0px)); height: calc(900px + 2 * var(--by, 0px)); max-width: none; max-height: none; object-fit: cover; object-position: 12% 100%; pointer-events: none; transform: scale(1.13); transform-origin: 84% 100%; }   /* bigger, anchored at the trees on the ground, so the birds come out above the book; max-width: none, or a host page's img { max-width: 100% } cuts it at the stage */
 
 /* ---------------- the book ---------------- */
 .book { position: absolute; left: 120px; top: 54px; width: 960px; height: 768px; transform-origin: 0 0; filter: var(--smooth-drop-lg); }
