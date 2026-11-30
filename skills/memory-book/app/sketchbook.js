@@ -14,7 +14,7 @@
 
   Nothing moves by CSS transition: every value is set from the simulation (lib.js).
 */
-import { W, clamp, mix, easeInOut, fitStage, play, seeded } from "./lib.js"
+import { W, H, clamp, mix, easeInOut, fitStage, play, seeded } from "./lib.js"
 import { createPaper, oklch, damp } from "./paper.js"
 import { SCENE } from "./letter-scenes.js"
 import { generatePath } from "./vendor/lisse.js"
@@ -23,6 +23,15 @@ import { GLYPHS } from "./hand-glyphs.js"
 import { LIVE, LIVE_HEAD, paintMemory } from "./live-paint.js"
 
 const dom = fitStage()
+// the book keeps its 4 : 3 stage, centred; around it the watercolour, the grain and the overlays run on to the window's
+// edges (in the gallery the window is the stage, so nothing changes there). --bx/--by: the room on each side, in stage px
+const BLEED = { x: 0, y: 0 }
+function bleed() {
+  const s = Math.min(innerWidth / W, innerHeight / H)
+  BLEED.x = Math.max(0, (innerWidth / s - W) / 2); BLEED.y = Math.max(0, (innerHeight / s - H) / 2)
+  dom.stage.style.setProperty("--bx", BLEED.x.toFixed(2) + "px"); dom.stage.style.setProperty("--by", BLEED.y.toFixed(2) + "px")
+}
+bleed(); addEventListener("resize", bleed)
 const TAU = Math.PI * 2
 const L = 22   // seconds of one cycle of the painted motion
 const P = { loadTime: 9, blur: 46, pen: 640, ink: 1.8, stars: 1, sway: 1, glitter: 1, veil: 0.5, drift: 1, printGrain: 0.35, grainFps: 8 }
@@ -516,7 +525,7 @@ function drawGen(T, pic) {
   if (v.o < 0.003) return
   // it slides down from above the frame, without blur, and goes the same way
   set(genEl, "opacity", f3(clamp(v.o * 1.6, 0, 1)))
-  set(genEl, "transform", `translateY(${f2(GEN.top - 150 * (1 - v.o))}px) scale(${GEN.k})`)
+  set(genEl, "transform", `translateY(${f2(GEN.top - BLEED.y - 150 * (1 - v.o))}px) scale(${GEN.k})`)
   const p = pic ? pic.p : 1
   const pct = `${Math.round(p * 100)}%`
   if (genPct.textContent !== pct) genPct.textContent = pct

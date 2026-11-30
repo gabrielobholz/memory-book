@@ -18,7 +18,7 @@
 html, body { height: 100%; margin: 0; background: var(--bg); }
 body { font-family: var(--font); -webkit-font-smoothing: antialiased; overflow: hidden; }
 .room { height: 100%; display: grid; place-items: center; }
-.frame { position: relative; overflow: hidden; background: var(--bg); }
+.frame { position: relative; overflow: visible; background: var(--bg); }   /* the watercolour runs on past it, to the window's edges */
 .stage { position: absolute; left: 0; top: 0; width: 1200px; height: 900px; transform-origin: 0 0; user-select: none; -webkit-user-select: none; touch-action: none; cursor: none; }
 .stage.is-live { cursor: default; }
 .demo-cursor { position: absolute; left: 0; top: 0; z-index: 2147483647; pointer-events: none; will-change: transform; }
@@ -27,7 +27,7 @@ body { font-family: var(--font); -webkit-font-smoothing: antialiased; overflow: 
 .defs { position: absolute; width: 0; height: 0; }
 
 /* the watercolour behind the book, filling the frame */
-.bg { position: absolute; inset: 0; width: 1200px; height: 900px; object-fit: cover; object-position: 12% 100%; pointer-events: none; transform: scale(1.13); transform-origin: 84% 100%; }   /* bigger, anchored at the trees on the ground, so the birds come out above the book */
+.bg { position: absolute; left: calc(-1 * var(--bx, 0px)); top: calc(-1 * var(--by, 0px)); width: calc(1200px + 2 * var(--bx, 0px)); height: calc(900px + 2 * var(--by, 0px)); object-fit: cover; object-position: 12% 100%; pointer-events: none; transform: scale(1.13); transform-origin: 84% 100%; }   /* bigger, anchored at the trees on the ground, so the birds come out above the book */
 
 /* ---------------- the book ---------------- */
 .book { position: absolute; left: 120px; top: 54px; width: 960px; height: 768px; transform-origin: 0 0; filter: var(--smooth-drop-lg); }
@@ -139,6 +139,7 @@ body { font-family: var(--font); -webkit-font-smoothing: antialiased; overflow: 
 .gen-ph svg path { fill: none; stroke: oklch(0 0 0 / 0.08); stroke-width: 1.6; }   /* the inner stroke of every photo: 0.8 px inside the clip */
 
 /* ---------------- the toast (Sonner places and stacks it) ---------------- */
+#toasts { top: calc(24px - var(--by, 0px)) !important; }   /* the lite toaster (skill) sits at the window's top */
 #toasts [data-sonner-toaster] { z-index: 250 !important; left: 50% !important; right: auto !important; width: 280px !important; transform: translateX(-50%) !important; --width: 280px; }
 #toasts [data-sonner-toast] { width: 280px !important; left: 0 !important; right: auto !important; }
 .mtoast {
@@ -163,12 +164,12 @@ body { font-family: var(--font); -webkit-font-smoothing: antialiased; overflow: 
 .mring .tick { fill: none; stroke: oklch(1 0 0); stroke-width: 2.1; stroke-linecap: round; stroke-linejoin: round; }
 
 /* print grain: single-pixel specks of ink and paper over everything, the tile jumps a few times a second (from the script) */
-.print-grain { position: absolute; inset: -64px; z-index: 410; pointer-events: none; background-size: 384px 384px; image-rendering: pixelated; }
+.print-grain { position: absolute; inset: calc(-64px - var(--by, 0px)) calc(-64px - var(--bx, 0px)); z-index: 410; pointer-events: none; background-size: 384px 384px; image-rendering: pixelated; }
 
 /* ---------------- the i and its sheet (tutundzhian.com: 411 wide, radius 30) ---------------- */
-.info { position: absolute; right: 28px; top: 26px; width: 36px; height: 36px; padding: 0; border: 0; border-radius: 50%; display: grid; place-items: center; background: oklch(1 0 0); color: var(--gray-1200); box-shadow: var(--smooth-ring-md); cursor: pointer; z-index: 270; }
+.info { position: absolute; right: calc(28px - var(--bx, 0px)); top: calc(26px - var(--by, 0px)); width: 36px; height: 36px; padding: 0; border: 0; border-radius: 50%; display: grid; place-items: center; background: oklch(1 0 0); color: var(--gray-1200); box-shadow: var(--smooth-ring-md); cursor: pointer; z-index: 270; }
 .info svg { width: 19px; height: 19px; }
-.sheet-layer { position: absolute; inset: 0; z-index: 300; display: none; align-items: center; justify-content: center; background: oklch(0.99 0.002 85 / 0.88); opacity: 0; }   /* the book behind is washed out more */
+.sheet-layer { position: absolute; inset: calc(-1 * var(--by, 0px)) calc(-1 * var(--bx, 0px)); z-index: 300; display: none; align-items: center; justify-content: center; background: oklch(0.99 0.002 85 / 0.88); opacity: 0; }   /* the book behind is washed out more */
 .sheet-col { display: flex; flex-direction: column; align-items: center; gap: 12px; width: 411px; scale: 0.9; }
 .sheet-wrap { filter: drop-shadow(0 0 0.6px oklch(0 0 0 / 0.2)) var(--smooth-drop-md); }   /* the shadow on the card only, so the close button can blur what is behind it */
 .sheet { position: relative; width: 411px; height: 680px; display: flex; flex-direction: column; overflow: hidden; background: oklch(1 0 0); cursor: default; user-select: text; -webkit-user-select: text; }
@@ -195,7 +196,7 @@ body { font-family: var(--font); -webkit-font-smoothing: antialiased; overflow: 
 
 /* the shadow of something outside the frame, laid over everything (your image as a mask, multiplied) */
 .veil {
-  position: absolute; inset: -30px; z-index: 400; pointer-events: none; background: oklch(0.6 0.03 265);
+  position: absolute; inset: calc(-30px - var(--by, 0px)) calc(-30px - var(--bx, 0px)); z-index: 400; pointer-events: none; background: oklch(0.6 0.03 265);
   -webkit-mask: url("./assets/letter-shadow-mask.png") center / cover no-repeat; mask: url("./assets/letter-shadow-mask.png") center / cover no-repeat;
   mix-blend-mode: multiply; opacity: 0.5; will-change: transform;
 }
