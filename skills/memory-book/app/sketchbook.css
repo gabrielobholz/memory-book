@@ -17,7 +17,7 @@
 }
 html, body { height: 100%; margin: 0; background: var(--bg); }
 body { font-family: var(--font); -webkit-font-smoothing: antialiased; overflow: hidden; }
-.room { height: 100%; display: grid; place-items: center; }
+.room { height: 100%; display: grid; place-items: center; overflow: hidden; overflow: clip; }   /* the window's edge clips what bleeds past it (grain, shadow), so the page never scrolls */
 .frame { position: relative; overflow: visible; background: var(--bg); }   /* the watercolour runs on past it, to the window's edges */
 .stage { position: absolute; left: 0; top: 0; width: 1200px; height: 900px; transform-origin: 0 0; user-select: none; -webkit-user-select: none; touch-action: none; cursor: none; }
 .stage.is-live { cursor: default; }
