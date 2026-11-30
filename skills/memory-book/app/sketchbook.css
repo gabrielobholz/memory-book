@@ -58,7 +58,7 @@ body { font-family: var(--font); -webkit-font-smoothing: antialiased; overflow: 
 .pill textarea::placeholder { color: oklch(0.73 0 0); opacity: 1; }
 /* our own caret instead of the system's hairline: 3 px, round at both ends, the blue of the box (drawn from the script) */
 .pill textarea { caret-color: transparent; }
-.caret { position: absolute; left: 0; top: 0; width: 3px; height: 22px; border-radius: 999px; background: var(--blue); opacity: 0; pointer-events: none; will-change: transform, opacity; }
+.caret { position: absolute; left: 0; top: 0; width: 3px; height: 21px; border-radius: 999px; background: var(--blue); opacity: 0; pointer-events: none; will-change: transform, opacity; }
 .caret-mirror { position: absolute; left: 0; top: 0; visibility: hidden; pointer-events: none; overflow-wrap: break-word; text-wrap: pretty; padding: 0; border: 0; }
 /* while a memory is being painted the box waits: no typing, no photo, until the picture is done */
 .pill:has(textarea:disabled) { cursor: default; }
@@ -204,3 +204,6 @@ body { font-family: var(--font); -webkit-font-smoothing: antialiased; overflow: 
   -webkit-mask: url("./assets/letter-shadow-mask.png") center / cover no-repeat; mask: url("./assets/letter-shadow-mask.png") center / cover no-repeat;
   mix-blend-mode: multiply; opacity: 0.5; will-change: transform;
 }
+
+/* in the promo film the book is filmed as it is, without the info button */
+html[data-film] .info { display: none; }

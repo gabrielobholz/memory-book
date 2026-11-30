@@ -21,6 +21,7 @@ import { generatePath } from "./vendor/lisse.js"
 import { mountToaster } from "./toast-lite.js"
 import { GLYPHS } from "./hand-glyphs.js"
 import { LIVE, LIVE_HEAD, paintMemory } from "./live-paint.js"
+import { PAINTINGS } from "./film-paintings.js"
 
 const dom = fitStage()
 // the book keeps its 4 : 3 stage, centred; around it the watercolour, the grain and the overlays run on to the window's
@@ -399,7 +400,7 @@ function buildAsk(text, t0) {
 buildAsk(QUESTION, 0)
 function drawDoodles(T) {
   for (const g of ASK_INK) {
-    if (g.drawn) continue
+    if (g.drawn && !FILM) continue   // the film may go back in time: there every stroke follows the clock
     let done = true
     for (const p of g.paths) {
       const u = clamp((T - g.start - p.off) / p.dur, 0, 1)
@@ -555,6 +556,16 @@ const BOOK_STATE = LIVE ? await fetch("./book.json", { cache: "no-store" }).then
 const DEMO = params.has("demo")        // for the poster: a memory is written by itself
 // for checking frames headless: ?turn=3:1,6:0 turns to page 1 at 3 s and back to page 0 at 6 s
 const TURNS = (params.get("turn") || "").split(",").filter(Boolean).map((x) => x.split(":").map(Number))
+/* ?film=write | read: the promo film (experiments/2026-11-30-memory-book-film) drives the book frame by frame
+   through window.filmSeek(ms). "write": the question writes itself, a memory is typed and painted, the book is
+   signed and sent. "read": the book as it arrives, three painted pages, turned one after the other. Times in s. */
+const FILM = params.get("film")
+const FILM_WRITE = { memory: PAINTINGS.kitchen.memory, typeAt: 4.6, cps: 17, name: "Anna", nameAt: 13.8, copyAt: 18.2 }
+const FILM_READ = { pages: ["kitchen", "lake", "snow"], name: "Anna", turns: [[2.3, 1], [4.4, 2]] }
+const FILM_LP = {}
+const filmPage = (key) => { const pg = PAINTINGS[key]; FILM_LP[key] ??= livePaper(pg.glsl); return { text: pg.memory, which: 0, glsl: pg.glsl, look: pg.look, lp: FILM_LP[key] } }
+if (FILM === "read") TURNS.push(...FILM_READ.turns)
+if (FILM) { P.loadTime = 6; document.documentElement.dataset.film = FILM }
 const S = {}
 
 function clearHand() { for (const g of S.glyphs || []) g.node?.remove(); S.glyphs = []; clearName() }
@@ -564,7 +575,7 @@ function reset() {
   S.gen = { appearAt: null, hideAt: null, hidden: true }; S.genAt = -9; S.genHideAt = null
   for (const tu of TURNS) tu.done = false
   S.t = 0; S.mode = "write"; S.text = ""; S.made = 0; S.demo = 0
-  S.sheet = { from: 0, to: 0, at: -9 }; S.sheetBtn = { o: 0, s: 0.85, to: 0, at: -9 }; S.infoPress = 0; S.infoDown = false; S.photoK = 0; S.queued = null; setPhoto(null); if (S.askText !== QUESTION && S.askText !== undefined) buildAsk(QUESTION, 0); S.askText = QUESTION; S.leftShown = "compose"; S.addBtn = { appearAt: null, hideAt: null, hidden: true }; S.nudgeAt = -9
+  S.sheet = { from: 0, to: 0, at: -9 }; S.sheetBtn = { o: 0, s: 0.85, to: 0, at: -9 }; S.infoPress = 0; S.infoDown = false; S.photoK = 0; S.queued = null; setPhoto(null); if (FILM || (S.askText !== QUESTION && S.askText !== undefined)) buildAsk(QUESTION, 0); S.askText = QUESTION; S.leftShown = "compose"; S.addBtn = { appearAt: null, hideAt: null, hidden: true }; S.nudgeAt = -9
   S.own = []; S.pages = S.own; S.flip = null; S.cand = null; S.dotK = [1, 0, 0, 0]; setCur(0)
   S.lines = [{ w: 0, items: [] }]; S.typedAt = -9; S.underAt = null; S.compose = { appearAt: null, hideAt: null, hidden: false }; S.camPress = 0; S.camDown = false; S.sendK = 0; S.sendPress = 0; S.sendDown = false; S.step = "memory"; S.memo = ""; S.name = ""; S.nameK = 0; S.nameGlyphs = []; S.nameLine = null; S.shareName = ""; S.emptyK = 1
   S.copyBtn = { appearAt: null, hideAt: null, hidden: true }; S.copiedAt = -9; S.copied = 0; S.viewAt = null; S.press = 0; S.pressing = false
@@ -582,6 +593,8 @@ function reset() {
     openShared(shareList(), 0, S.name)
     return
   }
+  S.film = {}
+  if (FILM === "read") { openShared(FILM_READ.pages.map(filmPage), 0, FILM_READ.name); return }
   if (SHARED.length) { const ps = params.getAll("p"); openShared(SHARED.slice(0, MAX_PAGES).map((text, i) => ({ text, which: (Number(ps[i]) || 0) % MEMORIES.length })), 0, params.get("n") || "") }
 }
 
@@ -767,9 +780,9 @@ function drawCaret(T) {
     const mr = mirror.getBoundingClientRect(), kr = mark.getClientRects()[0] || mark.getBoundingClientRect(), k = mirror.offsetWidth / (mr.width || 1)
     const x = (kr.left - mr.left) * k
     // after a letter its middle stands half a pixel past it; at the start of a line it stands just before the text
-    caretXY = [f.offsetLeft + x - f.scrollLeft + (x < 0.5 ? -3.5 : -1), f.offsetTop + (kr.top - mr.top) * k - f.scrollTop]
+    caretXY = [f.offsetLeft + x - f.scrollLeft + (x < 0.5 ? -2.6 : -1), f.offsetTop + (kr.top - mr.top) * k - f.scrollTop]
   }
-  set(caret, "transform", `translate(${f2(caretXY[0])}px, ${f2(caretXY[1] + 1)}px)`)
+  set(caret, "transform", `translate(${f2(caretXY[0])}px, ${f2(caretXY[1] - 0.5)}px)`)
   // solid for half a second after anything you do, then on and off once a second, each change a short fade
   const u = T - S.caretAt
   const ph = u < 0.5 ? 0 : (u - 0.5) % 1.06, k = ph < 0.53 ? 1 - clamp((ph - 0.43) / 0.1, 0, 1) : clamp((ph - 0.96) / 0.1, 0, 1)
@@ -816,6 +829,7 @@ function send(text, T) {
   const which = paint(text, S.made++, S.photo)
   // nothing is written on the page here (the one who gets the link sees it written); a new memory gets a new spread
   const page = { which, text, t0: T + 0.35, p: 0, gen: true, photo: S.photo }
+  if (FILM === "write") { const f = filmPage("kitchen"); Object.assign(page, { glsl: f.glsl, look: f.look, lp: f.lp }) }
   if (LIVE) startPaint(page, S.photoFile)
   setPhoto(null)   // the photo belongs to this page now; the camera is free for the next one
   S.pages.push(page)
@@ -918,6 +932,27 @@ function request(r, T) {
   else if (r.type === "writeBack") { sheetTo(0, T); if (S.mode === "view") { if (SHARED.length) location.href = location.pathname; else showWriter(T) } }
 }
 
+/* ---------------- the film's script (write) ---------------- */
+function typeAt(text, at, cps, T) {
+  const n = Math.min(text.length, Math.floor(Math.max(0, T - at) * cps))
+  if (T >= at && document.activeElement !== el.field) el.field.focus({ preventScroll: true })
+  if (n !== S.film.typed) { S.film.typed = n; el.field.value = text.slice(0, n); autosize(); S.caretAt = T }
+  return n === text.length
+}
+function filmWrite(T) {
+  const F = FILM_WRITE, f = S.film
+  if (S.mode !== "write") return
+  if (!f.sent && T >= F.typeAt) {
+    const sendAt = F.typeAt + F.memory.length / F.cps + 0.45
+    if (typeAt(F.memory, F.typeAt, F.cps, T)) { S.sendDown = T > sendAt - 0.14; if (T >= sendAt) { f.sent = true; f.typed = -1; S.sendDown = false; submit(F.memory, T) } }
+  }
+  if (f.sent && !f.signed && T >= F.nameAt && S.step === "name") {
+    const sendAt = F.nameAt + F.name.length / 10 + 0.45
+    if (typeAt(F.name, F.nameAt, 10, T)) { S.sendDown = T > sendAt - 0.14; if (T >= sendAt) { f.signed = true; S.sendDown = false; submit(F.name, T); el.field.blur() } }
+  }
+  if (f.signed && !f.copied && T >= F.copyAt - 0.16) { S.pressing = true; if (T >= F.copyAt) { f.copied = true; S.pressing = false; copyLink(T) } }
+}
+
 /* ---------------- simulation ---------------- */
 function step(dt, input) {
   S.t += dt
@@ -928,6 +963,7 @@ function step(dt, input) {
     if (n > S.demo) { S.demo = n; el.field.value = text.slice(0, n); autosize() }
     if (S.demo === text.length && !S.pic && T > 0.6 + text.length / 15 + 0.5) submit(text, T)
   }
+  if (FILM === "write") filmWrite(T)
   for (const r of S.req.splice(0)) request(r, T)
   for (const tu of TURNS) if (!tu.done && T >= tu[0]) { tu.done = true; startFlip(tu[1], T) }
   if (S.viewAt != null && T >= S.viewAt) { S.viewAt = null; openShared(shareList(), T, S.name) }
@@ -1406,8 +1442,23 @@ window.StyleKit?.panel?.("Sketchbook", {
   reset: { type: "action" },
 }, (v) => Object.assign(P, v), { onAction: () => scene.reset() })
 
-const handle = play(scene, dom)
-handle.touch()   // it is yours from the first frame: no demo, no loop
+if (FILM) {
+  // the film holds the clock: every frame it asks for one moment; going back starts the book again
+  const IDLE = { x: -999, y: -999, down: false }, DT = 1 / 120
+  reset()
+  window.filmSeek = (ms) => {
+    const t = Math.max(0, ms / 1000)
+    if (t < S.t - 1e-6) reset()
+    for (let i = 0; S.t + DT <= t + 1e-9 && i < 24000; i++) step(DT, IDLE)
+    draw()
+  }
+  // when the question and its doodles are done (for timing the film)
+  window.filmInk = () => ({ ask: Math.max(...ASK_INK.map((g) => g.start + g.total / 1.8)), doodles: Math.max(...DOODLE_INK.map((d) => d.at + d.dur)) })
+  window.filmReady = true
+} else {
+  const handle = play(scene, dom)
+  handle.touch()   // it is yours from the first frame: no demo, no loop
+}
 
 if (LIVE) {
   // the button says what it does here; the sheet has no "write one back" (that needs the skill)
