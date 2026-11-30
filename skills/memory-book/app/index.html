@@ -1,0 +1,181 @@
+<title>Memory Book</title>
+<meta name="memory-book" content="1" />
+<link rel="stylesheet" href="./sketchbook.css" />
+<main class="room">
+  <div class="frame" id="frame">
+    <div class="stage" id="stage">
+      <svg class="defs" width="0" height="0" aria-hidden="true">
+        <!-- coloured pencil: the edge wanders a little, and the paper's tooth shows through the colour -->
+        <filter id="crayon" x="-30%" y="-30%" width="160%" height="160%" color-interpolation-filters="sRGB">
+          <feTurbulence type="fractalNoise" baseFrequency="0.06" numOctaves="2" seed="5" result="warp" />
+          <feDisplacementMap in="SourceGraphic" in2="warp" scale="6" xChannelSelector="R" yChannelSelector="G" result="shape" />
+          <feTurbulence type="fractalNoise" baseFrequency="0.85 1.5" numOctaves="2" seed="12" result="tooth" />
+          <feColorMatrix in="tooth" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -3.2 2.35" result="toothA" />
+          <feComposite in="shape" in2="toothA" operator="in" result="grain" />
+          <feColorMatrix in="shape" type="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 0.5 0" result="core" />
+          <feMerge><feMergeNode in="core" /><feMergeNode in="grain" /></feMerge>
+        </filter>
+        <!-- the same, for dots a few px wide: a finer wander and a finer tooth -->
+        <filter id="crayonS" x="-40%" y="-40%" width="180%" height="180%" color-interpolation-filters="sRGB">
+          <feTurbulence type="fractalNoise" baseFrequency="0.16" numOctaves="2" seed="5" result="warp" />
+          <feDisplacementMap in="SourceGraphic" in2="warp" scale="2.6" xChannelSelector="R" yChannelSelector="G" result="shape" />
+          <feTurbulence type="fractalNoise" baseFrequency="1.3 2" numOctaves="2" seed="12" result="tooth" />
+          <feColorMatrix in="tooth" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -2.8 2.25" result="toothA" />
+          <feComposite in="shape" in2="toothA" operator="in" result="grain" />
+          <feColorMatrix in="shape" type="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 0.55 0" result="core" />
+          <feMerge><feMergeNode in="core" /><feMergeNode in="grain" /></feMerge>
+        </filter>
+      </svg>
+
+      <!-- the table the book lies on: a calm watercolour, always moving a little -->
+      <img class="bg" id="bg" src="./assets/bg.webp" alt="" aria-hidden="true" draggable="false" />
+
+      <!-- the open sketchbook: the reference spread, 5 : 4 -->
+      <div class="book" id="book">
+        <svg class="book-ring" viewBox="0 0 960 768" aria-hidden="true"><path id="bookRing" /></svg>
+        <div class="book-body" id="bookBody">
+          <div class="page left" id="left">
+            <!-- a few small dots of coloured pencil at the top of the page: the colours of the place, tried before painting -->
+            <svg class="dots" viewBox="0 0 480 768" aria-hidden="true">
+              <g id="dots" filter="url(#crayonS)"></g>
+            </svg>
+            <!-- the question the page asks, and a few pen doodles around it -->
+            <p class="ask" id="ask">What’s your favourite memory with the person you’re sending it to?</p>
+            <svg class="doodles" id="doodles" viewBox="0 0 480 768" aria-hidden="true"></svg>
+            <!-- the line you write on: your memory, in handwriting -->
+            <svg class="hand" id="hand" viewBox="0 0 480 768" aria-hidden="true">
+              <g id="lines"></g>
+              <g id="glyphs" class="ink"></g>
+            </svg>
+            <!-- the prompt box, as in Gabriel's reference: a camera on the left, the field; no microphone, no other buttons -->
+            <form class="compose" id="compose" autocomplete="off">
+              <button class="cam" id="cam" type="button" aria-label="Attach a photo of the place">
+                <svg viewBox="0 0 104 104" aria-hidden="true"><rect x="40" y="25" width="22" height="16" rx="5.5" fill="currentColor" /><rect x="27" y="34" width="49" height="41" rx="9" fill="currentColor" /><circle cx="51.5" cy="55" r="8.3" fill="none" stroke="oklch(1 0 0)" stroke-width="3.4" /></svg>
+                <!-- once a photo is attached it takes the camera's place, with the same hairline as the box -->
+                <img class="cam-photo" id="camPhoto" alt="" draggable="false" />
+                <span class="cam-ring" id="camRing"></span>
+              </button>
+              <input type="file" id="camFile" accept="image/*" hidden />
+              <label class="pill"><span class="from" id="fromLbl">From</span><textarea id="field" rows="1" maxlength="160" autocapitalize="sentences" spellcheck="false" placeholder="Write a memory you share…" aria-label="A memory you share"></textarea>
+                <!-- comes as soon as something is written: black, out of a blur -->
+                <button class="send" id="sendBtn" type="submit" aria-label="Paint this memory" tabindex="-1">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5.5M6 11.5l6-6 6 6" /></svg>
+                </button></label>
+            </form>
+          </div>
+          <div class="page right" id="right">
+            <!-- before anything is painted: a very quiet frame that says what will happen here -->
+            <div class="pic-empty" id="picEmpty" aria-hidden="true">
+              <svg class="frame-line" viewBox="0 0 480 768"><rect x="30" y="30" width="420" height="708" rx="26" /></svg>
+              <svg class="brush" viewBox="0 0 18 18"><g fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" stroke="currentColor"><rect x="2.75" y="2.75" width="12.5" height="12.5" rx="2" ry="2" /><rect x="5.5" y="11.5" width="1.5" height="1.5" fill="currentColor" stroke-width="0" /><rect x="8.5" y="8.5" width="1.5" height="1.5" fill="currentColor" stroke-width="0" /><rect x="7" y="10" width="1.5" height="1.5" fill="currentColor" stroke-width="0" /><rect x="8.5" y="11.5" width="1.5" height="1.5" fill="currentColor" stroke-width="0" /><rect x="10" y="7" width="1.5" height="1.5" fill="currentColor" stroke-width="0" /><rect x="11.5" y="8.5" width="1.5" height="1.5" fill="currentColor" stroke-width="0" /><rect x="10" y="10" width="1.5" height="1.5" fill="currentColor" stroke-width="0" /><rect x="11.5" y="11.5" width="1.5" height="1.5" fill="currentColor" stroke-width="0" /><rect x="11.5" y="5.5" width="1.5" height="1.5" fill="currentColor" stroke-width="0" /></g></svg>
+              <p id="picEmptyTxt">Your memory will be painted here</p>
+            </div>
+            <canvas id="pic" width="958" height="1536"></canvas>
+            <p class="loading" id="loadingTxt">Loading your interactive image…</p>
+          </div>
+          <!-- the fold, and the thread of the binding -->
+          <div class="fold-l"></div>
+          <div class="fold-r"></div>
+          <div class="seam"></div>
+          <svg class="stitches" viewBox="0 0 960 768" aria-hidden="true">
+            <g class="thread">
+              <rect x="478.4" y="58" width="3.2" height="74" rx="1.6" />
+              <rect x="478.4" y="203" width="3.2" height="74" rx="1.6" />
+              <rect x="478.4" y="348" width="3.2" height="74" rx="1.6" />
+              <rect x="478.4" y="493" width="3.2" height="70" rx="1.6" />
+              <rect x="478.4" y="638" width="3.2" height="70" rx="1.6" />
+            </g>
+            <g class="holes">
+              <circle cx="480" cy="57" r="1.1" /><circle cx="480" cy="133" r="1.1" />
+              <circle cx="480" cy="202" r="1.1" /><circle cx="480" cy="278" r="1.1" />
+              <circle cx="480" cy="347" r="1.1" /><circle cx="480" cy="423" r="1.1" />
+              <circle cx="480" cy="492" r="1.1" /><circle cx="480" cy="564" r="1.1" />
+              <circle cx="480" cy="637" r="1.1" /><circle cx="480" cy="709" r="1.1" />
+            </g>
+          </svg>
+          <!-- the shadow a turning leaf throws on the page under it -->
+          <div class="flip-shade" id="flipShade"></div>
+        </div>
+        <!-- the leaf that turns: its front is the right page it leaves, its back the left page it lands on -->
+        <div class="leaf" id="leaf" aria-hidden="true">
+          <div class="leaf-face leaf-front"><canvas id="leafFront" width="958" height="1536"></canvas><div class="leaf-dim" id="leafDimF"></div></div>
+          <div class="leaf-face leaf-back"><div class="leaf-dim" id="leafDimB"></div></div>
+        </div>
+      </div>
+
+      <!-- the pages of the book: up to four memories -->
+      <div class="pager" id="pager" role="tablist" aria-label="Pages"></div>
+
+      <!-- next to the link: the book holds more than one memory -->
+      <button class="copy add" id="addBtn" type="button" aria-label="Add another memory to the book">
+        <span class="copy-face">
+          <span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5.5v13M5.5 12h13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" /></svg></span>
+          <span class="lbl"><i id="addLbl">Add another memory</i></span>
+        </span>
+      </button>
+      <button class="copy" id="copy" type="button" aria-label="Copy the link and send it to a friend">
+        <span class="copy-face" id="copyFace">
+          <span class="ic">
+            <svg class="i-link" viewBox="0 0 24 24" aria-hidden="true"><path d="M10.6 13.4a3.6 3.6 0 0 0 5.1 0l3.1-3.1a3.6 3.6 0 0 0-5.1-5.1l-1.2 1.2M13.4 10.6a3.6 3.6 0 0 0-5.1 0l-3.1 3.1a3.6 3.6 0 0 0 5.1 5.1l1.2-1.2" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            <svg class="i-check" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 12.6 4 4 8-9" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </span>
+          <span class="lbl"><i id="copyLbl">Copy and send to a friend</i><i id="copiedLbl">Link copied</i></span>
+        </span>
+      </button>
+
+      <!-- while the place is painted: a card over the book (measured on Gabriel's reference, 633 × 208, shown at 52 %) -->
+      <div class="gen" id="gen" aria-live="polite">
+        <svg class="gen-ring-edge" viewBox="0 0 633 208" aria-hidden="true"><path id="genEdge" /></svg>
+        <div class="gen-card" id="genCard">
+          <svg class="gen-ring" viewBox="0 0 64 64" aria-hidden="true"><circle class="trk" cx="32" cy="32" r="27.5" /><circle class="arc" id="genArc" cx="32" cy="32" r="27.5" /></svg>
+          <span class="gen-pct" id="genPct">0%</span>
+          <span class="gen-title"><span class="swap" id="genTitle"><i class="old"></i><i></i></span><svg class="chev" viewBox="0 0 14 24" aria-hidden="true"><path d="M3 3l8 9-8 9" /></svg></span>
+          <div class="gen-ph" style="left:284px;top:-4px;width:95px;height:92px"><img src="./assets/gen-a.webp" alt="" draggable="false" /><svg aria-hidden="true"><path /></svg></div>
+          <div class="gen-ph" style="left:410px;top:41px;width:95px;height:122px"><img src="./assets/gen-b.webp" alt="" draggable="false" /><svg aria-hidden="true"><path /></svg></div>
+          <div class="gen-ph" style="left:535px;top:116px;width:95px;height:96px"><img src="./assets/gen-c.webp" alt="" draggable="false" /><svg aria-hidden="true"><path /></svg></div>
+        </div>
+      </div>
+
+      <div id="toasts"></div>
+
+      <!-- print grain over everything (the technique of metalforge.xyz/gustwise) -->
+      <div class="print-grain" id="grain" aria-hidden="true"></div>
+
+      <!-- the little i: who made this and why -->
+      <button class="info" id="info" type="button" aria-label="About this book" aria-haspopup="dialog">
+        <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="5.6" r="1.25" fill="currentColor" /><path d="M8.4 9h1.9v6.2M8.2 15.2h4" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" /></svg>
+      </button>
+
+      <!-- the sheet behind the i (open and close as on tutundzhian.com, as in the Memory Letter) -->
+      <div class="sheet-layer" id="sheetLayer">
+        <div class="sheet-col" id="sheetCol">
+          <div class="sheet-wrap">
+          <div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-label="About this book">
+            <div class="sheet-text">
+              <section class="s-head">
+                <p class="t">Dear User,</p>
+                <div class="s-body">
+                  <p>Someone who loves you made this for you. Every page of this little book is a moment the two of you shared, painted as the place where it happened.</p>
+                  <p>Take your time with it, turn the pages. Nothing here needs an answer. If you want to, you can <a href="#" id="writeBack" class="nowrap">write one back</a>.</p>
+                </div>
+              </section>
+              <section class="s-foot">
+                <svg class="sign" id="sign" viewBox="0 0 240 40" aria-label="Gabriel Obholz" role="img"></svg>
+                <p class="made">Made by <a href="https://www.ravalabs.com" id="ravaLink" target="_blank" rel="noopener">Rava Labs<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3.5 8.5l5-5M4.5 3.5h4v4" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" /></svg></a></p>
+              </section>
+            </div>
+            <img class="sheet-pic" src="./assets/letter-meadow.jpg" alt="" draggable="false" />
+          </div>
+          </div>
+          <button class="sheet-close" id="sheetClose" type="button" aria-label="Close">
+            <svg viewBox="0 0 16 16" width="17" height="17" aria-hidden="true"><path d="M8 2.5v11M2.5 8h11" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- a shadow over everything, very faint -->
+      <div class="veil" id="veil" aria-hidden="true"></div>
+    </div>
+  </div>
+</main>
+<script type="module" src="./sketchbook.js"></script>

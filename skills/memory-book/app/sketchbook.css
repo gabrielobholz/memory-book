@@ -1,0 +1,195 @@
+/* Memory Sketchbook: an open sketchbook on the table, a line in handwriting, a painting on the right. */
+:root {
+  --bg: oklch(0.9796 0.0057 84.6);          /* #FAF8F4 */
+  --blue: oklch(0.6656 0.1823 248.7);       /* #0098FD */
+  --paper: oklch(0.992 0.0025 95);
+  --ink: oklch(0.255 0.018 262);            /* a black fine liner, a little blue */
+  --ink-2: oklch(0.55 0 0);
+  --gray-1100: oklch(0.542 0 0);
+  --gray-1200: oklch(0.244 0 0);
+  --font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro", system-ui, sans-serif;
+  /* shadow-plugin: "smooth-shadow-ring shadow-black smooth-ring-neutral-300/30", in plain CSS */
+  --ring: oklch(0.87 0 0 / 0.3);
+  --smooth-md: 0 17.54px 23.39px oklch(0 0 0 / 0.04), 0 9.4px 12.5px oklch(0 0 0 / 0.03), 0 5.25px 7px oklch(0 0 0 / 0.02), 0 2.79px 3.72px -2px oklch(0 0 0 / 0.01), 0 1.16px 1.5px oklch(0 0 0 / 0.01);
+  --smooth-ring-md: var(--smooth-md), 0 0 0 1px var(--ring);
+  --smooth-drop-md: drop-shadow(0 17.54px 23.39px oklch(0 0 0 / 0.04)) drop-shadow(0 9.4px 12.5px oklch(0 0 0 / 0.03)) drop-shadow(0 5.25px 7px oklch(0 0 0 / 0.02)) drop-shadow(0 2.79px 3.72px oklch(0 0 0 / 0.01)) drop-shadow(0 1.16px 1.5px oklch(0 0 0 / 0.01));
+  --smooth-drop-lg: drop-shadow(0 25px 50px oklch(0 0 0 / 0.05)) drop-shadow(0 12px 24px oklch(0 0 0 / 0.04)) drop-shadow(0 6px 12px oklch(0 0 0 / 0.03)) drop-shadow(0 3px 6px oklch(0 0 0 / 0.02)) drop-shadow(0 1.5px 3px oklch(0 0 0 / 0.02));
+}
+html, body { height: 100%; margin: 0; background: var(--bg); }
+body { font-family: var(--font); -webkit-font-smoothing: antialiased; overflow: hidden; }
+.room { height: 100%; display: grid; place-items: center; }
+.frame { position: relative; overflow: hidden; background: var(--bg); }
+.stage { position: absolute; left: 0; top: 0; width: 1200px; height: 900px; transform-origin: 0 0; user-select: none; -webkit-user-select: none; touch-action: none; cursor: none; }
+.stage.is-live { cursor: default; }
+.demo-cursor { position: absolute; left: 0; top: 0; z-index: 2147483647; pointer-events: none; will-change: transform; }
+.demo-cursor img { display: none; transform: scale(1.35); }
+.demo-cursor img[data-type="arrow"] { transform-origin: 7px 5px; }
+.defs { position: absolute; width: 0; height: 0; }
+
+/* the watercolour behind the book, filling the frame */
+.bg { position: absolute; inset: 0; width: 1200px; height: 900px; object-fit: cover; object-position: 12% 100%; pointer-events: none; transform: scale(1.13); transform-origin: 84% 100%; }   /* bigger, anchored at the trees on the ground, so the birds come out above the book */
+
+/* ---------------- the book ---------------- */
+.book { position: absolute; left: 120px; top: 54px; width: 960px; height: 768px; transform-origin: 0 0; filter: var(--smooth-drop-lg); }
+.book-ring { position: absolute; inset: 0; width: 960px; height: 768px; overflow: visible; }   /* behind the pages: only its outer 1px shows */
+.book-ring path { fill: none; stroke: var(--ring); stroke-width: 2; }
+.book-body { position: absolute; inset: 0; overflow: hidden; background: var(--paper); }
+.page { position: absolute; top: 0; height: 768px; overflow: hidden; }
+.page.left { left: 0; width: 480px; }
+.page.right { left: 480px; width: 480px; }
+.dots, .hand { position: absolute; left: 0; top: 0; width: 480px; height: 768px; overflow: visible; pointer-events: none; }
+.ink, .under { fill: none; stroke: var(--ink); stroke-linecap: round; stroke-linejoin: round; }
+.under { stroke-width: 1.5; }
+/* the question, in the middle of the page, darker and bigger than everything else on it */
+.ask { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; margin: 0; }   /* the question is written by hand in the doodles; this copy is for screen readers */
+.ask-ink { stroke-width: 1.75; }
+.doodles { position: absolute; left: 0; top: 0; width: 480px; height: 768px; overflow: visible; pointer-events: none; }
+.doodles path { fill: none; stroke: oklch(0.3 0.015 262); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; opacity: 0.82; }
+
+/* the prompt box (reference: camera 104 px, field 114 px high with a 2.5 px hairline; here at 55 %, so 15 px text on the frame) */
+.compose { position: absolute; left: 40px; bottom: 30px; width: 400px; margin: 0; display: flex; align-items: flex-end; gap: 12.6px; transform-origin: 50% 100%; }   /* it grows upwards when the memory gets long */
+.cam { flex: none; width: 57px; height: 57px; margin-bottom: 3px; overflow: hidden; padding: 0; border: 0; border-radius: 50%; display: grid; place-items: center; background: oklch(0.961 0.002 247.8); color: oklch(0.62 0.008 268.5); cursor: pointer; }
+.cam svg { width: 57px; height: 57px; flex: none; display: block; }
+.cam { position: relative; }
+.cam-photo { position: absolute; left: 0; top: 0; width: 57px; height: 57px; border-radius: 50%; object-fit: cover; opacity: 0; pointer-events: none; }
+.cam-ring { position: absolute; left: 0; top: 0; width: 57px; height: 57px; border-radius: 50%; box-shadow: inset 0 0 0 1.4px oklch(0.915 0 0); opacity: 0; pointer-events: none; }
+.pill { flex: 1; min-width: 0; min-height: 63px; box-sizing: border-box; padding: 19.5px 22px 19.5px 23px; display: flex; align-items: flex-start; border-radius: 31.5px; background: oklch(0.997 0 0); box-shadow: inset 0 0 0 1.4px oklch(0.915 0 0); cursor: text; }
+.pill textarea { flex: 1; min-width: 0; height: 24px; display: block; resize: none; overflow: hidden; padding: 0; margin: 0; border: 0; outline: 0; background: none; text-wrap: pretty; font: 400 18.7px/24px var(--font); color: oklch(0.25 0 0); caret-color: var(--blue); user-select: text; -webkit-user-select: text; cursor: text; }
+.pill textarea::placeholder { color: oklch(0.73 0 0); opacity: 1; }
+.from { flex: none; overflow: hidden; max-width: 0; opacity: 0; white-space: nowrap; font: 500 18.7px/24px var(--font); color: oklch(0.45 0 0); padding-right: 0; box-sizing: border-box; }
+.from::after { content: "\00a0"; }
+/* the send button, in the place the reference keeps for its microphone: 84 % of the box's height, 5 px from its edge */
+.pill { position: relative; padding-right: 22px; }
+.send { position: absolute; right: 5px; bottom: 5px; width: 53px; height: 53px; padding: 0; border: 0; border-radius: 50%; display: grid; place-items: center; background: oklch(0.2134 0 0); color: oklch(1 0 0); cursor: pointer; opacity: 0; visibility: hidden; will-change: transform, filter, opacity; }
+.send svg { width: 26px; height: 26px; fill: none; stroke: currentColor; stroke-width: 2.3; stroke-linecap: round; stroke-linejoin: round; }
+/* the painting, a hair away from the fold, to the edges of the page */
+#pic { position: absolute; left: 1px; top: 0; width: 479px; height: 768px; opacity: 0; }
+/* the empty right page: a hairline frame at 6 % and one quiet line, so you know where your picture will be */
+.pic-empty { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: 10px; pointer-events: none; }
+.pic-empty .frame-line { position: absolute; inset: 0; width: 480px; height: 768px; }
+.pic-empty .frame-line rect { fill: oklch(0.5 0.01 260 / 0.018); stroke: oklch(0.3 0.01 260 / 0.24); stroke-width: 1.4; stroke-dasharray: 3 7; stroke-linecap: round; }
+.pic-empty .brush { width: 24px; height: 24px; color: oklch(0.586 0 0); }   /* Gabriel's gradient icon, #7d7d7d */
+.pic-empty p { margin: 0; font: 500 16px/22px var(--font); letter-spacing: -0.005em; color: oklch(0.62 0.005 260); }
+.loading { position: absolute; left: 0; right: 0; top: 50%; margin: -9px auto 0; width: max-content; text-align: center; font: 500 13.5px/18px var(--font); letter-spacing: 0; opacity: 0; pointer-events: none;
+  /* the shimmer: the words are white at 60 %, a band of full white runs through them (its place is set from the script) */
+  color: transparent; -webkit-background-clip: text; background-clip: text; background-size: 260% 100%; background-repeat: repeat-x;
+  background-image: linear-gradient(100deg, oklch(1 0 0 / 0.6) 0%, oklch(1 0 0 / 0.6) 40%, oklch(1 0 0) 50%, oklch(1 0 0 / 0.6) 60%, oklch(1 0 0 / 0.6) 100%); }
+
+/* the fold: the pages curve down into it, and the thread of the binding lies in it */
+.fold-l { position: absolute; left: 432px; top: 0; width: 48px; height: 768px; pointer-events: none; background: linear-gradient(90deg, oklch(0.5 0.01 80 / 0), oklch(0.5 0.01 80 / 0.05) 70%, oklch(0.45 0.01 80 / 0.1)); }
+.fold-r { position: absolute; left: 480px; top: 0; width: 34px; height: 768px; pointer-events: none; mix-blend-mode: multiply; background: linear-gradient(90deg, oklch(0.55 0.01 80 / 0.3), oklch(0.75 0.01 80 / 0.12) 30%, oklch(1 0 0 / 0)); }
+.seam { position: absolute; left: 479.5px; top: 0; width: 1px; height: 768px; pointer-events: none; background: oklch(0.4 0.01 80 / 0.16); box-shadow: -1px 0 0 oklch(1 0 0 / 0.55); }
+.stitches { position: absolute; inset: 0; width: 960px; height: 768px; pointer-events: none; }
+.thread rect { fill: oklch(0.975 0.004 90); stroke: oklch(0.5 0.01 260 / 0.5); stroke-width: 0.7; }
+.holes circle { fill: oklch(0.35 0.01 260 / 0.45); }
+
+/* ---------------- turning a page ---------------- */
+.leaf { position: absolute; left: 480px; top: 0; width: 480px; height: 768px; transform-origin: 0 50%; transform-style: preserve-3d; visibility: hidden; pointer-events: none; z-index: 5; }
+.leaf-face { position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden; overflow: hidden; background: var(--paper); }
+.leaf-front { border-radius: 0 30px 30px 0; }
+.leaf-front canvas { position: absolute; left: 1px; top: 0; width: 479px; height: 768px; }
+.leaf-back { transform: rotateY(180deg); border-radius: 30px 0 0 30px; }
+.leaf-dim { position: absolute; inset: 0; background: linear-gradient(90deg, oklch(0.2 0.01 260 / 0.55), oklch(0.2 0.01 260 / 0) 70%); opacity: 0; }
+.leaf-back .leaf-dim { background: linear-gradient(270deg, oklch(0.2 0.01 260 / 0.45), oklch(0.2 0.01 260 / 0) 70%); }
+.flip-shade { position: absolute; top: 0; height: 768px; width: 480px; pointer-events: none; opacity: 0; }
+
+/* the page dots: one for every memory the book can hold, the one you are on a little longer */
+.pager { position: absolute; left: 600px; translate: -50% 0; top: 770px; height: 20px; display: flex; align-items: center; gap: 4px; }
+.pager button { width: 20px; height: 20px; padding: 0; border: 0; background: none; display: grid; place-items: center; cursor: pointer; }
+.pager button i { display: block; width: 6px; height: 6px; border-radius: 999px; background: oklch(0.3 0.01 260 / 0.35); }
+.pager button.empty i { background: none; box-shadow: inset 0 0 0 1px oklch(0.3 0.01 260 / 0.28); }
+.pager button.empty { cursor: default; }
+
+/* ---------------- the link ---------------- */
+/* a pill under the book: the link icon on the left, and what it does */
+.copy { position: absolute; left: 600px; top: 840px; width: auto; height: 44px; padding: 0; border: 0; background: none; border-radius: 999px; cursor: pointer; opacity: 0; visibility: hidden; }
+.copy-face { position: relative; height: 100%; box-sizing: border-box; display: flex; align-items: center; justify-content: center; gap: 4px; padding: 0 14px 0 12px; border-radius: 999px; background: oklch(1 0 0); color: var(--gray-1200); box-shadow: var(--smooth-ring-md); }
+.copy .ic { display: grid; width: 20px; height: 20px; flex: none; }
+.copy .ic svg { grid-area: 1 / 1; width: 20px; height: 20px; }
+.copy .i-check { opacity: 0; }
+.copy .lbl { display: grid; overflow: hidden; font: 500 14px/18px var(--font); letter-spacing: -0.006em; white-space: nowrap; }
+.copy .lbl i { grid-area: 1 / 1; justify-self: start; font-style: normal; text-align: left; }
+.copy #copiedLbl { opacity: 0; }
+
+/* ---------------- the card while the place is painted (Gabriel's reference, in its own px, scaled to 52 %) ---------------- */
+.gen { position: absolute; left: 0; top: 0; width: 633px; height: 208px; z-index: 260; transform-origin: 50% 0; pointer-events: none; visibility: hidden;
+  filter: drop-shadow(0 22px 34px oklch(0.45 0.17 270 / 0.14)) drop-shadow(0 6px 12px oklch(0.45 0.17 270 / 0.08)); }
+.gen-ring-edge { position: absolute; inset: 0; width: 633px; height: 208px; overflow: visible; }
+.gen-ring-edge path { fill: none; stroke: oklch(0.4 0.16 270 / 0.25); stroke-width: 2; }
+.gen-card { position: absolute; inset: 0; overflow: hidden; background: oklch(0.446 0.175 270.1); color: oklch(1 0 0); }
+.gen-ring { position: absolute; left: 35px; top: 37px; width: 52px; height: 52px; }   /* smaller, on the same centre */
+.gen-ring circle { fill: none; stroke-width: 9; }
+.gen-ring .trk { stroke: oklch(0.54 0.17 270); }
+.gen-ring .arc { stroke: oklch(0.772 0.162 147.5); stroke-linecap: round; transform: rotate(-90deg); transform-origin: 32px 32px; }
+.gen-pct { position: absolute; left: 101px; top: 43px; font: 400 31px/40px var(--font); color: oklch(0.685 0.111 274.4); font-variant-numeric: tabular-nums; letter-spacing: -0.01em; }
+.gen-title { position: absolute; left: 31px; top: 124px; display: flex; align-items: center; gap: 12px; font: 600 35px/44px var(--font); letter-spacing: -0.015em; white-space: nowrap; }
+.gen-title .swap { position: relative; display: block; }
+.gen-title .swap i { display: block; font-style: normal; }
+.gen-title .swap i.old { position: absolute; left: 0; top: 0; }
+.gen-title .chev { width: 14px; height: 24px; margin-top: 2px; fill: none; stroke: oklch(1 0 0); stroke-width: 3.6; stroke-linecap: round; stroke-linejoin: round; }
+.gen-ph { position: absolute; will-change: transform; }
+.gen-ph img { position: absolute; inset: 0; width: 100%; height: 100%; display: block; object-fit: cover; }   /* three of the painted scenes of this folder: always the same */
+.gen-ph svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+.gen-ph svg path { fill: none; stroke: oklch(0 0 0 / 0.08); stroke-width: 1.6; }   /* the inner stroke of every photo: 0.8 px inside the clip */
+
+/* ---------------- the toast (Sonner places and stacks it) ---------------- */
+#toasts [data-sonner-toaster] { z-index: 250 !important; left: 50% !important; right: auto !important; width: 280px !important; transform: translateX(-50%) !important; --width: 280px; }
+#toasts [data-sonner-toast] { width: 280px !important; left: 0 !important; right: auto !important; }
+.mtoast {
+  position: relative; box-sizing: border-box; width: 280px; height: 50px; padding: 0 16px 0 14px;
+  display: grid; grid-template-columns: 20px minmax(0, 1fr); align-items: center; gap: 11px; color: oklch(0.3211 0 0);
+  filter: var(--smooth-drop-md);
+}
+.mt-bg { position: absolute; left: 0; top: 0; width: 280px; height: 50px; overflow: visible; }
+.mt-fill { fill: oklch(1 0 0 / 0.97); }
+.mt-ring { fill: none; stroke: var(--ring); stroke-width: 2; }
+.mtoast > :not(.mt-bg) { position: relative; }
+.mcopy { display: grid; gap: 1px; min-width: 0; }
+.mcopy .swap { position: relative; display: block; white-space: nowrap; }
+.mcopy .swap i { font-style: normal; display: block; overflow: hidden; text-overflow: ellipsis; }
+.mcopy .swap i.old { position: absolute; left: 0; top: 0; }
+.mtitle { font: 500 13px/16px var(--font); color: oklch(0.3211 0 0); }
+.msub { display: flex; white-space: pre; font: 400 12px/15px var(--font); color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.mring { width: 20px; height: 20px; display: block; }
+.mring .bg { fill: none; stroke: oklch(0.3211 0 0 / 0.1); stroke-width: 2.6; }
+.mring .arc { fill: none; stroke: var(--blue); stroke-width: 2.6; stroke-linecap: round; transform: rotate(-90deg); transform-origin: 12px 12px; }
+.mring .disc { fill: var(--blue); }
+.mring .tick { fill: none; stroke: oklch(1 0 0); stroke-width: 2.1; stroke-linecap: round; stroke-linejoin: round; }
+
+/* print grain: single-pixel specks of ink and paper over everything, the tile jumps a few times a second (from the script) */
+.print-grain { position: absolute; inset: -64px; z-index: 410; pointer-events: none; background-size: 384px 384px; image-rendering: pixelated; }
+
+/* ---------------- the i and its sheet (tutundzhian.com: 411 wide, radius 30) ---------------- */
+.info { position: absolute; right: 28px; top: 26px; width: 36px; height: 36px; padding: 0; border: 0; border-radius: 50%; display: grid; place-items: center; background: oklch(1 0 0); color: var(--gray-1200); box-shadow: var(--smooth-ring-md); cursor: pointer; z-index: 270; }
+.info svg { width: 19px; height: 19px; }
+.sheet-layer { position: absolute; inset: 0; z-index: 300; display: none; align-items: center; justify-content: center; background: oklch(0.99 0.002 85 / 0.88); opacity: 0; }   /* the book behind is washed out more */
+.sheet-col { display: flex; flex-direction: column; align-items: center; gap: 12px; width: 411px; scale: 0.9; }
+.sheet-wrap { filter: drop-shadow(0 0 0.6px oklch(0 0 0 / 0.2)) var(--smooth-drop-md); }   /* the shadow on the card only, so the close button can blur what is behind it */
+.sheet { position: relative; width: 411px; height: 680px; display: flex; flex-direction: column; overflow: hidden; background: oklch(1 0 0); cursor: default; user-select: text; -webkit-user-select: text; }
+.sheet-text { position: relative; z-index: 1; padding: 36px 30.5px 0; display: flex; flex-direction: column; gap: 32px; }
+.s-head { display: flex; flex-direction: column; gap: 8px; }
+.s-body { display: flex; flex-direction: column; gap: 14px; }
+.s-foot { display: flex; flex-direction: column; gap: 0; }
+.sheet .nowrap { white-space: nowrap; }
+.sheet p.made { color: var(--gray-1100); }
+.sheet p.made a { display: inline-flex; align-items: center; gap: 2px; color: var(--gray-1100); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+.sheet p.made a svg { width: 12px; height: 12px; }
+.sheet p { margin: 0; font: 500 14px/20px var(--font); color: var(--gray-1100); text-wrap: pretty; }
+.sheet p.t { color: oklch(0 0 0); }
+.sheet a { color: oklch(0 0 0); font-weight: 500; text-decoration: underline dotted; text-decoration-thickness: 1.5px; text-underline-offset: 3px; cursor: pointer; }
+.sheet .sign { width: 240px; height: 40px; margin-bottom: 6px; overflow: visible; stroke-width: 1.7; }
+.leaf-copy { position: absolute; left: 0; top: 0; }   /* a left page carried on the back of a turning leaf */
+.sheet-pic { position: absolute; left: 0; bottom: 0; display: block; width: 411px; height: 411px; user-select: none; -webkit-user-drag: none; -webkit-mask-image: linear-gradient(transparent, oklch(0 0 0) 40px); mask-image: linear-gradient(transparent, oklch(0 0 0) 40px); }
+.sheet-close {
+  flex: none; width: 58px; height: 50px; padding: 0; border-radius: 100px; display: flex; align-items: center; justify-content: center; cursor: pointer; color: oklch(0 0 0);
+  background: oklch(0.9612 0 0 / 0.75); -webkit-backdrop-filter: blur(20px) saturate(180%); backdrop-filter: blur(20px) saturate(180%);
+  border: 0.5px solid oklch(1 0 0 / 0.65); box-shadow: 0 4px 24px oklch(0 0 0 / 0.07), inset 0 0.5px 0 oklch(1 0 0 / 0.95);
+}
+.sheet-close svg { display: block; transform: rotate(45deg); }
+
+/* the shadow of something outside the frame, laid over everything (your image as a mask, multiplied) */
+.veil {
+  position: absolute; inset: -30px; z-index: 400; pointer-events: none; background: oklch(0.6 0.03 265);
+  -webkit-mask: url("./assets/letter-shadow-mask.png") center / cover no-repeat; mask: url("./assets/letter-shadow-mask.png") center / cover no-repeat;
+  mix-blend-mode: multiply; opacity: 0.5; will-change: transform;
+}
