@@ -507,7 +507,7 @@ function onCurve(t) {
   return [0, 1].map((d) => CURVE.reduce((a, p, k) => a + p[d] * w[k], 0))
 }
 const PHOTO_EASE = bezier(0.33, 0, 0.15, 1)   // a gentle start and a long, soft landing
-function showGen(T) { S.gen = { appearAt: T, hideAt: null, hidden: false }; S.genAt = T; S.genHideAt = null; genTitle.set("Being painted", T, true) }
+function showGen(T) { S.gen = { appearAt: T, hideAt: null, hidden: false }; S.genAt = T; S.genHideAt = null; genTitle.set("Being painted…", T, true) }
 
 const COPY_W = { long: 0, short: 0 }
 function drawGen(T, pic) {
@@ -522,6 +522,12 @@ function drawGen(T, pic) {
   if (genPct.textContent !== pct) genPct.textContent = pct
   set(genArc, "strokeDasharray", `${f2(Math.max(0.01, p) * GEN_RING)} ${f2(GEN_RING)}`)
   genTitle.draw(T)
+  // "Being painted…" shimmers, every 1.6 s a band of light runs through it, left to right
+  for (const w of $("genTitle").children) {
+    const on = w.textContent.startsWith("Being")
+    if (w.classList.contains("shim") !== on) w.classList.toggle("shim", on)
+    if (on) set(w, "backgroundPosition", `${f2(130 - ((T % 1.6) / 1.6) * 160)}% 0`)
+  }
   PHOTOS.forEach((ph, i) => {
     // all along the one path: the lower right photo first and furthest, the other two behind it
     const t = T - S.genAt - 0.3 - (2 - i) * 0.2
@@ -998,6 +1004,7 @@ function step(dt, input) {
   S.press = damp(S.press, S.pressing ? 1 : 0, 26, dt)
   S.infoPress = damp(S.infoPress, S.infoDown ? 1 : 0, 26, dt)
   S.photoK = damp(S.photoK, S.photo ? 1 : 0, 12, dt)
+  S.lockK = damp(S.lockK ?? 0, S.mode === "write" && S.step === "memory" && painting() ? 1 : 0, 10, dt)   // the camera rests while a memory is painted
   S.addPress = damp(S.addPress ?? 0, S.addDown ? 1 : 0, 26, dt)
 }
 
@@ -1098,10 +1105,16 @@ function draw() {
   set($("camRing"), "opacity", f3(pk))
   // while a picture is being painted the box does not yet offer the next memory
   if (S.step === "memory") { const ph = painting() ? "Your memory is being painted…" : NEXT[Math.min(realPages().length, MAX_PAGES)]; if (el.field.placeholder !== ph) el.field.placeholder = ph }
+  // and you cannot go into it until the picture is fully painted (the name can still be written meanwhile)
+  const lock = S.mode === "write" && S.step === "memory" && painting()
+  if (el.field.disabled !== lock) {
+    if (lock && document.activeElement === el.field) el.field.blur()
+    el.field.disabled = lock; el.cam.disabled = lock
+  }
   // the morph into the name step: the camera goes, the box takes its room, "From" comes in front
   const nk = S.nameK
   set(el.cam, "width", `${f2(57 * (1 - nk))}px`)
-  set(el.cam, "opacity", f3(1 - nk))
+  set(el.cam, "opacity", f3((1 - nk) * (1 - 0.45 * (S.lockK ?? 0))))
   set(el.cam, "filter", blurOf(nk * 6))
   set(el.compose, "gap", `${f2(12.6 * (1 - nk))}px`)
   set($("fromLbl"), "maxWidth", `${f2(58 * nk)}px`)
