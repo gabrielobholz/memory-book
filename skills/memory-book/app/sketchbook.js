@@ -742,6 +742,39 @@ function setStep(step) {
   el.field.wrap = step === "name" ? "off" : "soft"   // a name is always one line
   autosize()
 }
+/* The caret: the system draws a hairline that is easy to lose, so the field hides it (caret-color: transparent)
+   and draws its own, a little thicker and round at both ends. Where it stands is measured with a copy of the
+   field's text up to the caret, laid out the same way; it stays solid while you type and blinks softly after. */
+const caret = document.createElement("i"); caret.className = "caret"; caret.setAttribute("aria-hidden", "true")
+const mirror = document.createElement("div"); mirror.className = "caret-mirror"; mirror.setAttribute("aria-hidden", "true")
+el.field.parentElement.append(caret, mirror)
+let caretKey = "", caretXY = [0, 0]
+S.caretAt = 0
+for (const ev of ["input", "keydown", "pointerdown", "focus", "select"]) el.field.addEventListener(ev, () => { S.caretAt = S.t })
+document.addEventListener("selectionchange", () => { if (document.activeElement === el.field) S.caretAt = S.t })
+function drawCaret(T) {
+  const f = el.field, on = document.activeElement === f && !f.disabled && f.selectionStart === f.selectionEnd
+  if (!on) { set(caret, "opacity", "0"); return }
+  const key = [f.value, f.selectionEnd, f.clientWidth, f.wrap, f.scrollLeft, f.scrollTop, f.offsetLeft, f.offsetTop].join("|")
+  if (key !== caretKey) {
+    caretKey = key
+    const cs = getComputedStyle(f)
+    Object.assign(mirror.style, { width: f.clientWidth + "px", font: cs.font, letterSpacing: cs.letterSpacing, whiteSpace: f.wrap === "off" ? "pre" : "pre-wrap" })
+    mirror.textContent = f.value.slice(0, f.selectionEnd)
+    const mark = document.createElement("span"); mark.textContent = f.value.slice(f.selectionEnd) || "\u200b"
+    mirror.append(mark)
+    // in sub-pixels (offsetLeft rounds to whole ones), undoing the stage's scale
+    const mr = mirror.getBoundingClientRect(), kr = mark.getClientRects()[0] || mark.getBoundingClientRect(), k = mirror.offsetWidth / (mr.width || 1)
+    const x = (kr.left - mr.left) * k
+    // after a letter its middle stands half a pixel past it; at the start of a line it stands just before the text
+    caretXY = [f.offsetLeft + x - f.scrollLeft + (x < 0.5 ? -3.5 : -1), f.offsetTop + (kr.top - mr.top) * k - f.scrollTop]
+  }
+  set(caret, "transform", `translate(${f2(caretXY[0])}px, ${f2(caretXY[1] + 1)}px)`)
+  // solid for half a second after anything you do, then on and off once a second, each change a short fade
+  const u = T - S.caretAt
+  const ph = u < 0.5 ? 0 : (u - 0.5) % 1.06, k = ph < 0.53 ? 1 - clamp((ph - 0.43) / 0.1, 0, 1) : clamp((ph - 0.96) / 0.1, 0, 1)
+  set(caret, "opacity", f3(u < 0.5 ? 1 : k))
+}
 function autosize() {
   const f = el.field
   f.style.height = "24px"
@@ -1133,6 +1166,7 @@ function draw() {
   const ord = ["Your memory will be painted here", "Your second memory will be painted here", "Your third memory will be painted here", "Your fourth memory will be painted here"]
   const emptyLine = ord[Math.min(3, F ? (F.dir > 0 ? F.to : F.from) : S.cur)]
   if ($("picEmptyTxt").textContent !== emptyLine) $("picEmptyTxt").textContent = emptyLine
+  drawCaret(T)
   const k = S.sendK
   set(el.field, "marginRight", `${f2(43 * k)}px`)   // the words make room for it, and take the room back
   set(el.send, "visibility", k < 0.004 ? "hidden" : "visible")
